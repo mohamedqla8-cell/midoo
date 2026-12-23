@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MIDO GAMES V4</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07150e;color:#fff;font-family:system-ui,Arial;touch-action:none}
+#view{position:absolute;inset:0}.brand{position:absolute;top:9px;left:12px;font-weight:1000;letter-spacing:2px;text-shadow:0 2px 6px #000}
+.hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:7px 12px;border-radius:13px;background:#06130de8;border:1px solid #ffffff40;font-weight:900;white-space:nowrap}
+#score{font-size:21px}#clock{color:#f3d67b;font-variant-numeric:tabular-nums}
+#hint{position:absolute;top:55px;left:50%;transform:translateX(-50%);font-size:10px;background:#06130dbb;padding:5px 9px;border-radius:8px;white-space:nowrap}
+.controls{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 15px;pointer-events:none}
+#stick{width:112px;height:112px;border:2px solid #ffffff99;background:#ffffff20;border-radius:50%;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:44px;height:44px;left:32px;top:32px;border-radius:50%;background:#eee;border:2px solid white;box-shadow:0 3px 9px #0009}
+.actions{display:flex;gap:8px;align-items:end;pointer-events:auto}
+button,select{font-family:inherit}
+.act{width:64px;height:64px;border-radius:50%;border:2px solid #ffffffb0;color:white;background:linear-gradient(145deg,#2378ed,#063e99);font-weight:900;box-shadow:0 4px 12px #0009;font-size:13px}
+#pass,#switch,#pause{width:53px;height:53px;font-size:11px}#pass{background:linear-gradient(145deg,#27a66a,#086039)}#switch{background:linear-gradient(145deg,#9061df,#49258a)}#pause{background:linear-gradient(145deg,#68756f,#303c36)}
+#overlay{position:absolute;inset:0;display:grid;place-items:center;background:#03130ef2;padding:16px;overflow:auto}
+.panel{width:min(460px,100%);padding:22px 19px;text-align:center;border:1px solid #ffffff40;border-radius:22px;background:linear-gradient(145deg,#19452e,#071a12);box-shadow:0 20px 60px #000b}
+h1{margin:0;color:#f0ce72;font-size:32px;letter-spacing:2px}.sub{line-height:1.65;color:#d7e5dc;font-size:13px}
+.row{display:flex;gap:8px;margin:8px 0}.field{flex:1;text-align:right;font-size:12px;color:#d9e7de}
+select{width:100%;margin-top:4px;background:#10291d;color:white;border:1px solid #ffffff55;border-radius:9px;padding:9px;font-size:13px}
+#start,#resume{border:0;border-radius:13px;padding:13px 27px;background:linear-gradient(145deg,#ffe18a,#c99a36);font-weight:1000;font-size:17px;color:#182319;margin-top:10px}
+#resume{display:none} .small{font-size:10px;color:#b8c7bd;margin-top:10px;line-height:1.5}
+#toast{position:absolute;top:88px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:1000;color:#ffe28a;text-shadow:0 3px 8px #000;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="view"></div><div class="brand">MIDO GAMES</div>
+<div class="hud"><span id="blueName" style="color:#8ab7ff">BLUE</span><span id="score">0 - 0</span><span id="redName" style="color:#ff9999">RED</span><span id="clock">05:00</span></div>
+<div id="hint">العصا للحركة · اقترب من الكرة ثم مرّر أو سدّد</div><div id="toast"></div>
+<div class="controls"><div id="stick"><div id="knob"></div></div><div class="actions"><button class="act" id="pause">إيقاف</button><button class="act" id="switch">تبديل</button><button class="act" id="pass">تمرير</button><button class="act" id="shoot">تسديد</button></div></div>
+<div id="overlay"><div class="panel">
+<h1>MIDO GAMES</h1><div style="font-weight:900;letter-spacing:3px">FOOTBALL 3v3 · V4</div>
+<p class="sub">اختار البطولة والفريقين قبل بداية المباراة.</p>
+<div class="row"><label class="field">البطولة<select id="league"><option>دوري Mido الممتاز</option><option>كأس الأبطال</option><option>الدوري العالمي التجريبي</option></select></label></div>
+<div class="row"><label class="field">الفريق الأزرق<select id="teamA"><option>القاهرة FC</option><option>الإسكندرية Stars</option><option>النمور الزرقاء</option><option>صقور النيل</option></select></label>
+<label class="field">الفريق الأحمر<select id="teamB"><option>الجيزة United</option><option>الدلتا FC</option><option>الأسود الحمر</option><option>فرسان الصحراء</option></select></label></div>
+<div class="row"><label class="field">مدة المباراة<select id="duration"><option value="180">3 دقائق</option><option value="300" selected>5 دقائق</option><option value="600">10 دقائق</option></select></label>
+<label class="field">الصعوبة<select id="difficulty"><option value=".8">سهلة</option><option value="1" selected>متوسطة</option><option value="1.25">صعبة</option></select></label></div>
+<button id="start">ابدأ المباراة ⚽</button><button id="resume">استكمال المباراة</button>
+<div class="small">نموذج تجريبي 3D: 3 لاعبين وحارس لكل فريق، خصوم بالذكاء الاصطناعي، اختيار فرق وبطولات تجريبية، مؤقت وإيقاف مؤقت. لا يوجد اتصال أونلاين حقيقي أو تراخيص لأندية/وجوه لاعبين رسمية بعد.</div>
+</div></div>
+<script type="module">
+import * as THREE from 'three';
+const mount=document.getElementById('view'),renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(0x17251f);mount.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x17251f);scene.fog=new THREE.Fog(0x17251f,35,85);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,130);
+scene.add(new THREE.HemisphereLight(0xe1efff,0x24412b,1.8));
+const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-12,25,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x176b3c),line=mat(0xeaf4e9),blue=mat(0x1768e8),red=mat(0xd93642),skin=mat(0xd6a47c),dark=mat(0x202a28),white=mat(0xf4f4f0,.35);
+function box(x,y,z,sx,sy,sz,m){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+box(0,-.2,0,25,.35,16,grass);
+for(let i=0;i<10;i++)box(-11.25+i*2.5,0,0,2.5,.012,15.8,mat(i%2?0x1b7441:0x155f35));
+function mark(x,z,sx,sz){box(x,.02,z,sx,.025,sz,line)}
+mark(0,0,.045,15.8);mark(0,-7.8,24.8,.05);mark(0,7.8,24.8,.05);mark(-12.4,0,.05,15.6);mark(12.4,0,.05,15.6);
+let circle=new THREE.Mesh(new THREE.TorusGeometry(2.1,.025,6,64),line);circle.rotation.x=Math.PI/2;circle.position.y=.03;scene.add(circle);
+for(let z of [-1,1]){let gz=z*8.3;box(0,1,gz,4.2,2,.12,white);box(-2.1,1,gz-z*.65,.12,2,1.3,line);box(2.1,1,gz-z*.65,.12,2,1.3,line);box(0,2,gz-z*.65,4.2,.12,1.3,line);box(0,1.1,z*7.5,7,.03,1.3,line)}
+// stadium seating and crowd dots
+for(let side of [-1,1]){box(side*14,1,0,2,2.2,22,mat(0x35413c));for(let i=0;i<85;i++){let dot=new THREE.Mesh(new THREE.SphereGeometry(.085,6,5),mat([0xe2c36b,0x9cb4d4,0xd9e2db,0x9a6c68][i%4]));dot.position.set(side*(13.1+Math.random()*1.6),2+Math.random()*1.2,-10+Math.random()*20);scene.add(dot)}}
+function makePlayer(team,x,z,num,gk=false){let root=new THREE.Group();root.position.set(x,0,z);scene.add(root);let shirt=new THREE.Mesh(new THREE.CapsuleGeometry(gk?.43:.36,gk?.65:.6,4,8),gk?mat(0xe8c94d):(team?red:blue));shirt.position.y=1.03;shirt.castShadow=true;root.add(shirt);let head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),skin);head.position.y=1.83;root.add(head);let hair=new THREE.Mesh(new THREE.SphereGeometry(.23,12,7,0,Math.PI*2,0,Math.PI*.48),dark);hair.position.y=1.91;root.add(hair);
+for(let s of [-1,1]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.45,3,6),dark);leg.position.set(s*.16,.36,0);root.add(leg)}
+return {root,team,num,gk,homeX:x,homeZ:z,phase:Math.random()*6.28}}
+let players=[];
+function buildPlayers(){players.forEach(p=>scene.remove(p.root));players=[];[[-5,3],[0,5],[5,3]].forEach((v,i)=>players.push(makePlayer(0,...v,i+1)));[[-5,-3],[0,-5],[5,-3]].forEach((v,i)=>players.push(makePlayer(1,...v,i+1)));players.push(makePlayer(0,0,7.1,0,true),makePlayer(1,0,-7.1,0,true))}
+buildPlayers();
+const ballMesh=new THREE.Mesh(new THREE.SphereGeometry(.28,20,16),white);ballMesh.castShadow=true;scene.add(ballMesh);const ball={x:0,z:0,vx:0,vz:0};
+let active=1,blueScore=0,redScore=0,seconds=300,running=false,paused=false,last=performance.now(),goalLock=0,joy={x:0,y:0},difficulty=1;
+function resetPositions(){players.forEach(p=>{p.root.position.set(p.homeX,0,p.homeZ)});ball.x=ball.z=ball.vx=ball.vz=0;ballMesh.position.set(0,.3,0);active=1}
+function toast(t){let e=document.getElementById('toast');e.textContent=t;setTimeout(()=>{if(e.textContent===t)e.textContent=''},1400)}
+function score(team){if(team===0)blueScore++;else redScore++;document.getElementById('score').textContent=blueScore+' - '+redScore;toast(team===0?'جوووول للفريق الأزرق!':'هدف للفريق الأحمر!');resetPositions();goalLock=1.2}
+function update(dt){if(!running||paused)return;seconds=Math.max(0,seconds-dt);if(seconds<=0){running=false;toast('انتهت المباراة!')}
+let user=players[active],speed=7;user.root.position.x=THREE.MathUtils.clamp(user.root.position.x+joy.x*speed*dt,-11.8,11.8);user.root.position.z=THREE.MathUtils.clamp(user.root.position.z+joy.y*speed*dt,-7.2,7.2);
+players.forEach((p,i)=>{if(i===active)return;let tx=p.homeX,tz=p.homeZ;
+if(p.gk){tx=THREE.MathUtils.clamp(ball.x*.55,-1.65,1.65);tz=p.team===0?7.05:-7.05;if((p.team===0&&ball.z>4.8)||(p.team===1&&ball.z< -4.8)){tx=THREE.MathUtils.clamp(ball.x,-2,2);tz=p.team===0?6.3:-6.3}}
+else if(p.team===1){if(Math.hypot(ball.x-p.root.position.x,ball.z-p.root.position.z)<10){tx=ball.x;tz=ball.z}}
+else if(Math.hypot(ball.x-p.root.position.x,ball.z-p.root.position.z)<5.5){tx=ball.x-.6;tz=ball.z+1}
+let dx=tx-p.root.position.x,dz=tz-p.root.position.z,d=Math.hypot(dx,dz)||1,v=(p.team===1?3.1:2.5)*difficulty;p.root.position.x+=dx/d*Math.min(d,v*dt);p.root.position.z+=dz/d*Math.min(d,v*dt);
+p.phase+=dt*8;p.root.position.y=Math.abs(Math.sin(p.phase))*.035*Math.min(1,v/3);
+});
+ball.x+=ball.vx*dt;ball.z+=ball.vz*dt;ball.vx*=Math.pow(.985,dt*60);ball.vz*=Math.pow(.985,dt*60);
+if(Math.abs(ball.x)>12){ball.x=Math.sign(ball.x)*12;ball.vx*=-.65}if(Math.abs(ball.z)>7.65){ball.z=Math.sign(ball.z)*7.65;ball.vz*=-.65}
+players.forEach(p=>{let dx=ball.x-p.root.position.x,dz=ball.z-p.root.position.z,d=Math.hypot(dx,dz),r=p.gk?1.05:.78;if(d<r&&d>.01){ball.x=p.root.position.x+dx/d*r;ball.z=p.root.position.z+dz/d*r;if(p.team===1){ball.vx+=dx/d*.85;ball.vz+=dz/d*.85}else if(p.gk){ball.vx+=dx/d*1.3;ball.vz+=dz/d*1.3}}});
+if(goalLock<=0&&Math.abs(ball.x)<2.05&&ball.z< -8.1)score(0);if(goalLock<=0&&Math.abs(ball.x)<2.05&&ball.z>8.1)score(1);goalLock=Math.max(0,goalLock-dt);
+ballMesh.position.set(ball.x,.3+Math.min(.35,Math.hypot(ball.vx,ball.vz)*.025),ball.z);ballMesh.rotation.x+=ball.vz*dt*2;ballMesh.rotation.z-=ball.vx*dt*2;
+players.forEach(p=>{let dx=ball.x-p.root.position.x,dz=ball.z-p.root.position.z;if(Math.hypot(dx,dz)>.1)p.root.rotation.y=Math.atan2(dx,dz)});
+document.getElementById('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(Math.floor(seconds%60)).padStart(2,'0')}
+function animate(){requestAnimationFrame(animate);let n=performance.now(),dt=Math.min((n-last)/1000,.035);last=n;update(dt);renderer.render(scene,camera)}animate();
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth>innerHeight?43:53;camera.position.set(0,innerWidth>innerHeight?23:29,innerWidth>innerHeight?28:35);camera.lookAt(0,0,0);camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+const stick=document.getElementById('stick'),knob=document.getElementById('knob');function move(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=42,d=Math.hypot(x,y)||1,k=Math.min(1,m/d);joy.x=x*k/m;joy.y=y*k/m;knob.style.transform=`translate(${joy.x*42}px,${joy.y*42}px)`}function stop(){joy={x:0,y:0};knob.style.transform='translate(0,0)'}
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);move(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)move(e)});stick.addEventListener('pointerup',stop);stick.addEventListener('pointercancel',stop);
+function kick(power){let p=players[active],dx=ball.x-p.root.position.x,dz=ball.z-p.root.position.z,d=Math.hypot(dx,dz);if(d<2.5){if(d<.01){dx=0;dz=-1;d=1}ball.vx=dx/d*power*.12;ball.vz=dz/d*power*.12}else toast('اقترب من الكرة أولاً')}
+document.getElementById('shoot').onclick=()=>kick(40);document.getElementById('pass').onclick=()=>kick(21);
+document.getElementById('switch').onclick=()=>{let best=1e9;players.forEach((p,i)=>{if(p.team===0&&!p.gk){let d=Math.hypot(ball.x-p.root.position.x,ball.z-p.root.position.z);if(d<best){best=d;active=i}}})};
+const overlay=document.getElementById('overlay'),start=document.getElementById('start'),resume=document.getElementById('resume');
+start.onclick=()=>{let a=document.getElementById('teamA').value,b=document.getElementById('teamB').value;if(a===b){toast('اختار فريقين مختلفين');return}document.getElementById('blueName').textContent=a;document.getElementById('redName').textContent=b;seconds=Number(document.getElementById('duration').value);difficulty=Number(document.getElementById('difficulty').value);blueScore=redScore=0;document.getElementById('score').textContent='0 - 0';resetPositions();overlay.style.display='none';running=true;paused=false;last=performance.now();toast('بالتوفيق!')};
+document.getElementById('pause').onclick=()=>{if(!running)return;paused=true;overlay.style.display='grid';start.style.display='none';resume.style.display='inline-block';document.querySelector('.panel h1').textContent='إيقاف مؤقت';document.querySelector('.panel .sub').textContent='المباراة متوقفة مؤقتًا.'};
+resume.onclick=()=>{overlay.style.display='none';paused=false;running=true;last=performance.now()};
+</script></body></html>
